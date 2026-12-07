@@ -5,7 +5,7 @@ A desktop-first fretboard visualizer built for extended-range guitars.
 - 6 / 7 / 8-string toggle that keeps your tuning (removed low strings come back when you switch back)
 - Tuning presets for each string count, plus an editor: per-string ± steps, type a tuning (`Ab Eb Ab Db Gb Bb Eb`), drop/undrop, whole-tuning half steps, add/remove low strings, saved tunings
 - Auto-naming for any tuning (Drop Ab, G Standard, "DADGAD +2", Custom)
-- 44 scales, from the major modes to Phrygian dominant, Hungarian minor, Hirajoshi and the diminished scales, with search
+- 42 scales, from the major modes to Phrygian dominant, Hungarian minor, Hirajoshi and the diminished scales, with search
 - Key-aware spelling, so F minor reads F G A♭ B♭ C D♭ E♭, not sharps
 - Labels by note, interval, degree or blank; color by degree or root only
 - Diatonic triads and 7ths with Roman numerals; click one to light up its notes on the neck
