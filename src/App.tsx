@@ -39,7 +39,7 @@ function readUrl() {
 export default function App() {
   const init = useMemo(readUrl, []);
   const [strings, setStringsRaw] = useState<number[]>(init.strings);
-  const [stash, setStash] = useState<number[]>([]); // low strings removed by the 6/7/8 toggle
+  const [stash, setStash] = useState<{ from: number[]; to: number[] }[]>([]); // 6/7/8 toggle steps, for exact undo
   const [rootName, setRootName] = useState(init.root);
   const [scaleId, setScaleId] = useState(init.scaleId);
   const [labels, setLabels] = useState<LabelMode>(init.labels);
@@ -111,18 +111,23 @@ export default function App() {
     }
   }, [saved]);
 
+  // Each 6/7/8 step is remembered, so stepping back undoes it exactly
+  // (Drop Ab 7 → Drop Eb 8 → back to Drop Ab, not Bb Standard).
   const setCount = (target: number) => {
     let s = [...strings];
     let st = [...stash];
-    while (s.length > target) {
-      st = [s[0], ...st];
-      s = s.slice(1);
-    }
-    while (s.length < target) {
-      if (st.length) {
-        s = [st[st.length - 1], ...s];
+    const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+    while (s.length !== target) {
+      const want = s.length + (s.length < target ? 1 : -1);
+      const top = st[st.length - 1];
+      if (top && same(top.to, s) && top.from.length === want) {
+        s = top.from;
         st = st.slice(0, -1);
-      } else s = addLowString(s);
+      } else {
+        const next = want > s.length ? addLowString(s) : s.slice(1);
+        st = [...st, { from: s, to: next }];
+        s = next;
+      }
     }
     setStringsRaw(s);
     setStash(st);
@@ -227,7 +232,37 @@ export default function App() {
             <button className="arrow" onClick={() => setScaleId(SCALES[(scaleIndex + 1) % SCALES.length].id)} aria-label="Next scale">
               ›
             </button>
-            <input className="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search scales…" />
+            <div className="search-wrap">
+              <input
+                className="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && list.length) {
+                    setScaleId(list[0].id);
+                    setQuery('');
+                  } else if (e.key === 'Escape') setQuery('');
+                }}
+                placeholder="Search scales…"
+              />
+              {query.trim() && (
+                <div className="search-results">
+                  {list.length === 0 && <span className="none">No scale matches “{query}”</span>}
+                  {list.slice(0, 10).map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => {
+                        setScaleId(s.id);
+                        setQuery('');
+                      }}
+                    >
+                      {s.name}
+                      <small>{s.family}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

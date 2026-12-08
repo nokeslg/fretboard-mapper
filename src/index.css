@@ -114,3 +114,19 @@ button.x { border: none; color: var(--muted); padding: 0 4px; }
 .chord.on .roman { color: var(--acid); }
 
 .foot { margin-top: 22px; color: var(--muted); font-family: var(--mono); font-size: 11px; }
+
+/* Scale search results */
+.search-wrap { position: relative; }
+.search-results {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 20;
+  min-width: 100%; width: max-content; max-width: 360px;
+  background: #151513; border: 1px solid #3a3a36; display: flex; flex-direction: column;
+  box-shadow: 0 8px 24px rgba(0,0,0,.5);
+}
+.search-results button {
+  text-align: left; border: 0; border-bottom: 1px solid #262623; background: transparent;
+  padding: 8px 10px; display: flex; justify-content: space-between; gap: 16px; cursor: pointer; color: inherit; font: inherit;
+}
+.search-results button:hover, .search-results button:first-child { background: #22221f; }
+.search-results small { opacity: .55; font-size: 11px; }
+.search-results .none { padding: 8px 10px; opacity: .6; }
